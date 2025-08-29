@@ -1,4 +1,6 @@
-### Simple K8s
+![Diagram](/docs/diagram.png)
+
+# Simple K8s
 
 A minimal Node.js app reverse-proxied by NGINX, runnable with Docker Compose and deployable to a Kubernetes cluster (Minikube).
 
