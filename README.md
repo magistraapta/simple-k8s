@@ -45,13 +45,14 @@ Notes
 
 ### Deploy to Kubernetes (Minikube)
 
-1) Start Minikube and enable ingress
+#### Option 1: With NGINX Proxy (Recommended)
+
+1) Start Minikube
 ```bash
 minikube start
-minikube addons enable ingress
 ```
 
-2) Build the image inside Minikube
+2) Build the Node.js app image inside Minikube
 ```bash
 minikube image build -t simple-k8s-app:latest ./sample-app
 # (alternative)
@@ -59,30 +60,54 @@ minikube image build -t simple-k8s-app:latest ./sample-app
 # docker build -t simple-k8s-app:latest ./sample-app
 ```
 
-3) Apply manifests (Kustomize)
+3) Deploy the Node.js app
 ```bash
 kubectl apply -k sample-app/k8s
 kubectl -n simple-k8s rollout status deployment/simple-k8s-app
 ```
 
-4) Access the app
-- Option A: Port-forward
+4) Deploy NGINX proxy
+```bash
+kubectl apply -k nginx/k8s
+kubectl -n simple-k8s rollout status deployment/nginx-proxy
+```
+
+5) Access the app
+- Via NGINX LoadBalancer (external IP):
+```bash
+kubectl -n simple-k8s get svc nginx-service
+# Get EXTERNAL-IP and visit http://<external-ip>
+```
+
+- Via port-forward:
+```bash
+kubectl -n simple-k8s port-forward svc/nginx-service 8080:80
+# open http://localhost:8080
+```
+
+#### Option 2: Direct Access (without NGINX)
+
+1) Start Minikube
+```bash
+minikube start
+```
+
+2) Build and deploy app
+```bash
+minikube image build -t simple-k8s-app:latest ./sample-app
+kubectl apply -k sample-app/k8s
+```
+
+3) Access directly
 ```bash
 kubectl -n simple-k8s port-forward svc/simple-k8s-service 8080:80
 # open http://localhost:8080
 ```
 
-- Option B: Ingress (hostname)
-```bash
-minikube ip
-# Add to /etc/hosts (macOS/Linux):
-# <minikube-ip> simple-k8s.local
-# then open http://simple-k8s.local
-```
-
-5) Tear down
+#### Tear down
 ```bash
 kubectl delete -k sample-app/k8s
+kubectl delete -k nginx/k8s
 minikube stop
 ```
 
